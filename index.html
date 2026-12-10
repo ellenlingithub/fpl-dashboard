@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL Gameweek Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js：画图表的库，从 CDN（公共的文件服务器）加载，不用下载 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+  <!-- defer：等页面结构加载完再运行我们的脚本 -->
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>FPL Gameweek Dashboard</h1>
+      <p class="subtitle">Fantasy Premier League stats for the last four gameweeks, with AI-written recaps.</p>
+    </div>
+    <p class="disclaimer">Unofficial fan project. Data from the public FPL API.</p>
+  </header>
+
+  <main>
+    <!-- 比赛周切换按钮：由 JavaScript 根据数据自动生成 -->
+    <nav class="gw-picker" id="gw-picker" aria-label="Choose a gameweek"></nav>
+
+    <!-- 数字卡片 -->
+    <section class="tiles" id="tiles"></section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Average manager score by gameweek</h2>
+        <p class="card-sub">FPL points; selected gameweek highlighted</p>
+        <div class="chart-box"><canvas id="avg-chart"></canvas></div>
+      </section>
+
+      <section class="card">
+        <h2 id="results-title">Match results</h2>
+        <ul class="results" id="results"></ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 id="top-title">Top 10 players by FPL points</h2>
+      <p class="card-sub">Hover a bar for goals, assists and bonus</p>
+      <div class="chart-box tall"><canvas id="top-chart"></canvas></div>
+      <!-- 表格视图：图表里的数字在这里也能读到（对屏幕阅读器友好） -->
+      <details class="table-view">
+        <summary>Show as table</summary>
+        <table id="top-table"></table>
+      </details>
+    </section>
+
+    <section class="card" id="content-section">
+      <h2>Gameweek recap</h2>
+      <div id="recap"></div>
+    </section>
+
+    <section id="posts" class="posts"></section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Built with Python, Chart.js and the Claude API. Recaps and posts are AI-generated from the stats shown.</p>
+    <p id="updated"></p>
+  </footer>
+</body>
+</html>
