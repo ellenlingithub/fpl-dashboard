@@ -10,6 +10,14 @@ finished gameweeks, plus AI-written gameweek recaps and social posts generated w
    posts for its top three players, saved to `data/content.json`.
 3. `index.html`: a static page (Chart.js, no build step) that reads both JSON files.
 
+## Features
+
+- **Gameweek**: player of the week, key numbers, top 10, results, average score trend, AI recap and social posts.
+- **Leaderboard**: four-gameweek totals with search, position/team/price filters and sortable columns.
+- **Value**: price vs points scatter chart and the best points per £1m.
+- **Teams**: W/D/L form, goals for and against, and each club's FPL output and top player.
+- **Compare**: two players side by side, gameweek by gameweek.
+
 ## Run it locally
 
 ```bash
@@ -27,4 +35,5 @@ directly from disk blocks the JSON requests.
 
 - Player prices are current prices, not the price at the time of each gameweek.
 - Recaps and posts are AI-generated from the stats shown and may contain mistakes.
-- Not affiliated with the Premier League or Fantasy Premier League. No official logos or player photos are used.
+- Not affiliated with the Premier League or Fantasy Premier League. Non-commercial fan project.
+- Club crests and player photos are hot-linked from the Premier League's image server and remain the property of their owners.

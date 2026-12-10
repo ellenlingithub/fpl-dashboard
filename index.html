@@ -5,62 +5,153 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FPL Gameweek Dashboard</title>
   <link rel="stylesheet" href="css/style.css">
-  <!-- Chart.js：画图表的库，从 CDN（公共的文件服务器）加载，不用下载 -->
+  <!-- Chart.js：画图表的库，从 CDN 加载 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
-  <!-- defer：等页面结构加载完再运行我们的脚本 -->
+  <!-- 我们自己的脚本，按顺序加载；defer = 等页面结构加载完再运行 -->
+  <script src="js/common.js" defer></script>
+  <script src="js/gameweek.js" defer></script>
+  <script src="js/leaderboard.js" defer></script>
+  <script src="js/value.js" defer></script>
+  <script src="js/teams.js" defer></script>
+  <script src="js/compare.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
-  <header class="page-header">
-    <div>
-      <h1>FPL Gameweek Dashboard</h1>
-      <p class="subtitle">Fantasy Premier League stats for the last four gameweeks, with AI-written recaps.</p>
+  <!-- ===== 顶部横幅 + 标签导航 ===== -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-title">
+        <p class="eyebrow">Fantasy Premier League</p>
+        <h1>Gameweek Dashboard</h1>
+        <p class="hero-sub" id="hero-sub">Stats, rankings and AI-written recaps.</p>
+      </div>
+      <nav class="tabs-nav" aria-label="Sections">
+        <a href="#gameweek" data-view="gameweek">Gameweek</a>
+        <a href="#leaderboard" data-view="leaderboard">Leaderboard</a>
+        <a href="#value" data-view="value">Value</a>
+        <a href="#teams" data-view="teams">Teams</a>
+        <a href="#compare" data-view="compare">Compare</a>
+      </nav>
     </div>
-    <p class="disclaimer">Unofficial fan project. Data from the public FPL API.</p>
   </header>
 
   <main>
-    <!-- 比赛周切换按钮：由 JavaScript 根据数据自动生成 -->
-    <nav class="gw-picker" id="gw-picker" aria-label="Choose a gameweek"></nav>
+    <!-- ===== 视图 1：单轮看板 ===== -->
+    <section class="view" id="view-gameweek">
+      <nav class="pills" id="gw-picker" aria-label="Choose a gameweek"></nav>
 
-    <!-- 数字卡片 -->
-    <section class="tiles" id="tiles"></section>
+      <div class="gw-top">
+        <article class="card star-card" id="star-card"></article>
+        <div class="tiles" id="tiles"></div>
+      </div>
 
-    <div class="grid">
+      <div class="grid-2">
+        <section class="card">
+          <h2 id="top-title">Top 10 players</h2>
+          <p class="card-sub">FPL points this gameweek</p>
+          <ol class="rank-list" id="top-list"></ol>
+        </section>
+        <div class="stack">
+          <section class="card">
+            <h2>Average manager score by gameweek</h2>
+            <p class="card-sub">FPL points; selected gameweek highlighted</p>
+            <div class="chart-box"><canvas id="avg-chart"></canvas></div>
+          </section>
+          <section class="card">
+            <h2 id="results-title">Match results</h2>
+            <ul class="results" id="results"></ul>
+          </section>
+        </div>
+      </div>
+
       <section class="card">
-        <h2>Average manager score by gameweek</h2>
-        <p class="card-sub">FPL points; selected gameweek highlighted</p>
-        <div class="chart-box"><canvas id="avg-chart"></canvas></div>
+        <h2>Gameweek recap</h2>
+        <div id="recap"></div>
       </section>
-
-      <section class="card">
-        <h2 id="results-title">Match results</h2>
-        <ul class="results" id="results"></ul>
-      </section>
-    </div>
-
-    <section class="card">
-      <h2 id="top-title">Top 10 players by FPL points</h2>
-      <p class="card-sub">Hover a bar for goals, assists and bonus</p>
-      <div class="chart-box tall"><canvas id="top-chart"></canvas></div>
-      <!-- 表格视图：图表里的数字在这里也能读到（对屏幕阅读器友好） -->
-      <details class="table-view">
-        <summary>Show as table</summary>
-        <table id="top-table"></table>
-      </details>
+      <div class="posts" id="posts"></div>
     </section>
 
-    <section class="card" id="content-section">
-      <h2>Gameweek recap</h2>
-      <div id="recap"></div>
+    <!-- ===== 视图 2：排行榜 ===== -->
+    <section class="view" id="view-leaderboard" hidden>
+      <div class="section-head">
+        <h2 class="view-title">Player leaderboard</h2>
+        <p class="card-sub" id="lb-sub">Totals across the last four gameweeks. Click a column to sort.</p>
+      </div>
+      <div class="filters">
+        <input type="search" id="lb-search" placeholder="Search player" aria-label="Search player">
+        <select id="lb-position" aria-label="Position"></select>
+        <select id="lb-team" aria-label="Team"></select>
+        <select id="lb-price" aria-label="Max price"></select>
+        <span class="filter-count" id="lb-count"></span>
+      </div>
+      <div class="card table-card">
+        <table class="data-table" id="lb-table"></table>
+      </div>
+      <button class="more-btn" id="lb-more">Show more</button>
     </section>
 
-    <section id="posts" class="posts"></section>
+    <!-- ===== 视图 3：性价比 ===== -->
+    <section class="view" id="view-value" hidden>
+      <div class="section-head">
+        <h2 class="view-title">Price vs points</h2>
+        <p class="card-sub">Each dot is a player with 90+ minutes across the last four gameweeks. Higher and further left means better value.</p>
+      </div>
+      <nav class="pills" id="value-filter" aria-label="Filter by position"></nav>
+      <div class="grid-2 value-grid">
+        <section class="card">
+          <h2>FPL points by current price</h2>
+          <p class="card-sub">Last four gameweeks; hover a dot for the player</p>
+          <div class="chart-box tall"><canvas id="value-chart"></canvas></div>
+        </section>
+        <section class="card">
+          <h2>Best points per £1m</h2>
+          <p class="card-sub">Minimum 180 minutes played</p>
+          <ol class="rank-list compact" id="value-list"></ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== 视图 4：球队 ===== -->
+    <section class="view" id="view-teams" hidden>
+      <div class="section-head">
+        <h2 class="view-title">Team form</h2>
+        <p class="card-sub">Results and FPL output over the last four gameweeks. Click a column to sort.</p>
+      </div>
+      <div class="card table-card">
+        <table class="data-table" id="team-table"></table>
+      </div>
+    </section>
+
+    <!-- ===== 视图 5：球员对比 ===== -->
+    <section class="view" id="view-compare" hidden>
+      <div class="section-head">
+        <h2 class="view-title">Compare two players</h2>
+        <p class="card-sub">Type a name to pick a player. Totals cover the last four gameweeks.</p>
+      </div>
+      <div class="compare-pickers">
+        <input list="player-options" id="cmp-a" aria-label="First player" placeholder="First player">
+        <span class="vs">vs</span>
+        <input list="player-options" id="cmp-b" aria-label="Second player" placeholder="Second player">
+        <datalist id="player-options"></datalist>
+      </div>
+      <div class="compare-cards" id="cmp-cards"></div>
+      <div class="grid-2">
+        <section class="card">
+          <h2>FPL points by gameweek</h2>
+          <p class="card-sub">0 means the player did not play</p>
+          <div class="chart-box"><canvas id="cmp-chart"></canvas></div>
+        </section>
+        <section class="card">
+          <h2>Totals</h2>
+          <table class="compare-table" id="cmp-table"></table>
+        </section>
+      </div>
+    </section>
   </main>
 
   <footer class="page-footer">
-    <p>Built with Python, Chart.js and the Claude API. Recaps and posts are AI-generated from the stats shown.</p>
-    <p id="updated"></p>
+    <p>Unofficial, non-commercial fan project. Data from the public Fantasy Premier League API. Club crests and player photos are loaded from the Premier League's image server and belong to their respective owners.</p>
+    <p>Built with Python, Chart.js and the Claude API. Recaps and posts are AI-generated from the stats shown. <span id="updated"></span></p>
   </footer>
 </body>
 </html>

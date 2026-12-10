@@ -42,12 +42,15 @@ def load_bootstrap():
     data = get_json("bootstrap-static/")
 
     # 球队表：id -> 名字
-    teams = pd.DataFrame(data["teams"])[["id", "name", "short_name"]]
+    # code 是球队的"图片编号"，网页用它拼出队徽地址
+    teams = pd.DataFrame(data["teams"])[["id", "name", "short_name", "code"]]
 
     # 球员表：只留我们需要的列
     players = pd.DataFrame(data["elements"])[
-        ["id", "web_name", "team", "element_type", "now_cost", "selected_by_percent"]
+        ["id", "code", "web_name", "first_name", "second_name", "team",
+         "element_type", "now_cost", "selected_by_percent"]
     ]
+    players["full_name"] = players["first_name"] + " " + players["second_name"]
     players["position"] = players["element_type"].map(POSITIONS)
     players["price"] = players["now_cost"] / 10          # API 里 55 代表 £5.5m
     players["selected_by_percent"] = players["selected_by_percent"].astype(float)
@@ -86,7 +89,8 @@ def load_gameweek_players(gw_id, players):
 
     # 和球员基本信息合并
     merged = live.merge(
-        players[["id", "web_name", "team_short", "position", "price", "selected_by_percent"]],
+        players[["id", "code", "web_name", "full_name", "team_short", "position", "price",
+                 "selected_by_percent"]],
         on="id",
     )
     merged = merged.rename(columns={"web_name": "name", "team_short": "team"})
@@ -138,6 +142,8 @@ def main():
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "fantasy.premierleague.com/api",
+        # 球队列表：网页用 code 显示队徽
+        "teams": teams.rename(columns={"short_name": "short"}).to_dict(orient="records"),
         "gameweeks": gameweeks,
     }
 

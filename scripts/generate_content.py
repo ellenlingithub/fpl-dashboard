@@ -160,6 +160,8 @@ def main():
         players = []
         for post, (_, row) in zip(content.player_posts, featured.iterrows()):
             players.append({
+                "id": int(row["id"]),
+                "code": int(row["code"]),     # 网页用它显示球员照片
                 "name": row["name"],
                 "team": row["team"],
                 "position": row["position"],
